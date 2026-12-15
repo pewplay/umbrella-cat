@@ -1,34 +1,116 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#141a33">
   <title>Umbrella Cat</title>
+  <script src="ui/pewplay-theme.js"></script>
+  <link rel="stylesheet" href="ui/pewplay-ui.css">
   <link rel="stylesheet" href="style.css">
-  <style>:root { --bg: #141a33; --accent: #ffb347; }</style>
 </head>
 <body>
-  <main id="game-container">
-    <canvas id="game" aria-label="Umbrella Cat game area"></canvas>
+  <!-- Original PewPlay mark: the black cat under its orange umbrella,
+       moon and rainy rooftops behind. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-cat" viewBox="0 0 100 100">
+        <rect width="100" height="100" rx="20" fill="#232a5c"/>
+        <circle cx="80" cy="18" r="9" fill="#fff3d1"/>
+        <circle cx="84" cy="15" r="8" fill="#262d61"/>
+        <g stroke="rgba(170,190,255,.55)" stroke-width="2" stroke-linecap="round">
+          <path d="M14 12 l-3 9"/><path d="M34 6 l-3 9"/><path d="M60 10 l-3 9"/><path d="M90 38 l-3 9"/><path d="M10 40 l-3 9"/>
+        </g>
+        <path d="M18 52 Q50 18 82 52 Q74 45 66 52 Q58 45 50 52 Q42 45 34 52 Q26 45 18 52Z" fill="#ffb347"/>
+        <path d="M50 34 V72 q0 6 -7 5" stroke="#3a2a1a" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <ellipse cx="46" cy="70" rx="15" ry="10" fill="#3d3d52"/>
+        <circle cx="58" cy="60" r="11" fill="#3d3d52"/>
+        <path d="M50 53 l1 -9 6 6Z M61 51 l6 -7 1 9Z" fill="#3d3d52"/>
+        <circle cx="56" cy="59" r="2.6" fill="#d8ff6b"/><circle cx="64" cy="59" r="2.6" fill="#d8ff6b"/>
+        <path d="M33 72 q-12 -2 -10 -14" stroke="#3d3d52" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M0 100 V88 l14 -7 14 7 14 -7 14 7 14 -7 14 7 16 -8 V100Z" fill="#0b0d22"/>
+      </symbol>
+    </defs>
+  </svg>
 
-    <div class="topbar">
-      <button id="pause-btn" class="icon-btn" type="button" aria-label="Pause"></button>
-      <button id="mute-btn" class="icon-btn" type="button" aria-label="Mute"></button>
+  <main id="app">
+    <canvas id="game" role="img" aria-label="Umbrella Cat. A black cat floats over rainy rooftops holding an orange umbrella. Tap, click or press Space to lift; slip between the brick chimneys below and the neon signs above, and catch fish for bonus points."></canvas>
+    <p id="sr-status" class="sr-only" aria-live="polite"></p>
+
+    <div id="hud" class="hidden" aria-hidden="true">
+      <span class="chip" id="chip-main">☂ 0</span>
+      <span class="chip" id="chip-best">★ Best 0</span>
+      <span class="chip" id="chip-mode">Classic</span>
+    </div>
+    <p id="msg" class="hidden" aria-hidden="true"></p>
+    <p id="keys-hint" class="hidden">tap / click / Space to lift · Esc pause</p>
+
+    <div id="corner" class="hidden">
+      <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+      </button>
+      <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
     </div>
 
-    <!-- Menu / pausa / fine partita -->
-    <div id="overlay" class="overlay">
-      <div class="overlay-content">
-        <h1 id="overlay-title"></h1>
-        <p id="overlay-text"></p>
-        <div id="overlay-choices"></div>
-        <div id="overlay-buttons"></div>
+    <section id="start" class="pp-start" aria-labelledby="start-title">
+      <div class="pp-start-inner">
+        <header class="pp-start-head">
+          <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-cat"/></svg>
+          <div>
+            <h1 id="start-title" class="pp-start-title">Umbrella Cat</h1>
+            <p class="pp-start-lead">Float a brave cat through the rainy rooftops. Every tap opens the umbrella and lifts her — gravity does the rest.</p>
+          </div>
+        </header>
+        <button id="btn-continue" class="pp-btn primary hidden" type="button">Continue flight</button>
+        <div class="pp-modes">
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#232a5c"/><circle cx="138" cy="15" r="9" fill="#fff3d1"/><circle cx="142" cy="12" r="8" fill="#262d61"/><rect x="112" y="52" width="26" height="38" fill="#7a3b2e"/><rect x="108" y="52" width="34" height="7" fill="#8f4a3a"/><rect x="118" y="0" width="4" height="18" fill="#2b2f4a"/><rect x="130" y="0" width="4" height="18" fill="#2b2f4a"/><rect x="108" y="16" width="34" height="14" rx="4" fill="#1a1d33" stroke="#ff6b8b" stroke-width="2.5"/><circle cx="117" cy="23" r="2.4" fill="#ff6b8b"/><circle cx="125" cy="23" r="2.4" fill="#ff6b8b"/><circle cx="133" cy="23" r="2.4" fill="#ff6b8b"/><ellipse cx="88" cy="38" rx="10" ry="5.5" fill="#7ee8ff"/><path d="M80 38 l-8 -5 v10Z" fill="#7ee8ff"/><circle cx="93" cy="36.5" r="1.4" fill="#14203a"/><path d="M22 40 Q48 14 74 40 Q67 34 61 40 Q54 34 48 40 Q41 34 35 40 Q28 34 22 40Z" fill="#ffb347"/><path d="M48 26 V58 q0 5 -6 4" stroke="#3a2a1a" stroke-width="2.6" fill="none" stroke-linecap="round"/><ellipse cx="44" cy="56" rx="12" ry="8" fill="#3d3d52"/><circle cx="54" cy="48" r="9" fill="#3d3d52"/><path d="M48 42 l1 -7 5 5Z M57 41 l5 -6 1 7Z" fill="#3d3d52"/><circle cx="53" cy="47" r="2" fill="#d8ff6b"/><circle cx="59" cy="47" r="2" fill="#d8ff6b"/><path d="M0 90 V80 l16 -7 16 7 16 -7 16 7 16 -7 16 7 16 -7 16 7 16 -7 16 7 V90Z" fill="#0b0d22"/></svg>
+            <h2 class="pp-mode-title">Fly</h2>
+            <p class="pp-mode-text">Gentle is slower with wider gaps, Classic is the original flight, Turbo is faster and tighter but scores ×1.5.</p>
+            <div class="pp-seg" role="group" aria-label="Difficulty">
+              <button id="mode-0" type="button" aria-pressed="false">Gentle</button>
+              <button id="mode-1" type="button" aria-pressed="true">Classic</button>
+              <button id="mode-2" type="button" aria-pressed="false">Turbo ×1.5</button>
+            </div>
+            <button id="btn-play" class="pp-btn primary" type="button">Fly — Classic</button>
+          </article>
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#2c3470"/><g stroke="rgba(170,190,255,.6)" stroke-width="2" stroke-linecap="round"><path d="M20 10 l-4 12"/><path d="M55 6 l-4 12"/><path d="M95 12 l-4 12"/><path d="M135 8 l-4 12"/><path d="M38 34 l-4 12"/><path d="M120 36 l-4 12"/></g><path d="M52 46 Q80 20 108 46 Q100 40 93 46 Q86 40 80 46 Q73 40 66 46 Q59 40 52 46Z" fill="#ffb347"/><path d="M80 32 V64 q0 5 -6 4" stroke="#3a2a1a" stroke-width="2.6" fill="none" stroke-linecap="round"/><ellipse cx="76" cy="62" rx="12" ry="8" fill="#3d3d52"/><circle cx="86" cy="54" r="9" fill="#3d3d52"/><path d="M80 48 l1 -7 5 5Z M89 47 l5 -6 1 7Z" fill="#3d3d52"/><circle cx="85" cy="53" r="2" fill="#d8ff6b"/><circle cx="91" cy="53" r="2" fill="#d8ff6b"/><ellipse cx="128" cy="62" rx="10" ry="5.5" fill="#7ee8ff"/><path d="M120 62 l-8 -5 v10Z" fill="#7ee8ff"/><path d="M0 90 V80 l16 -7 16 7 16 -7 16 7 16 -7 16 7 16 -7 16 7 16 -7 16 7 V90Z" fill="#0b0d22"/></svg>
+            <h2 class="pp-mode-title">Rooftop guide</h2>
+            <ul class="guide">
+              <li><b>Chimney</b> — brick, rises from below.</li>
+              <li><b>Neon sign</b> — hangs from above.</li>
+              <li><b>Gap</b> — slip through for 1 point.</li>
+              <li><b>Fish</b> — catch for 2 bonus points.</li>
+              <li><b>Roofs &amp; sky</b> — touching either ends the flight.</li>
+            </ul>
+            <p class="pp-mode-text">Tap in a steady rhythm, and stay near the middle so both high and low gaps stay in reach.</p>
+          </article>
+        </div>
+        <p id="record" class="pp-start-foot"></p>
+      </div>
+    </section>
+
+    <div id="overlay" class="pp-overlay hidden">
+      <div class="pp-panel" role="dialog" aria-labelledby="ov-name">
+        <div class="pp-head">
+          <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-cat"/></svg>
+          <div id="ov-title" class="pp-eyebrow"></div>
+          <h1 id="ov-name" class="pp-title">Umbrella Cat</h1>
+        </div>
+        <p id="ov-text" class="pp-text"></p>
+        <div id="ov-stats" class="ov-stats"></div>
+        <div id="actions" class="pp-actions">
+          <button id="ov-primary" class="pp-btn primary" type="button">Resume</button>
+          <button id="ov-restart" class="pp-btn" type="button">Restart</button>
+          <button id="ov-secondary" class="pp-btn" type="button">Main menu</button>
+        </div>
       </div>
     </div>
   </main>
 
-  <!-- Percorsi SEMPRE relativi: il gioco viene pubblicato in /<nome-repo>/play/ -->
-  <script src="kit.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

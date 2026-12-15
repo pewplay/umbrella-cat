@@ -2,8 +2,8 @@
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Umbrella Cat",
   "description": "Tap to lift a cat with an umbrella through rainy rooftops, dodge chimneys and neon signs and catch fish. Free one-tap game in your browser.",
-  "about": "Umbrella Cat is a one-tap flying game set on a rainy night above the city. A brave black cat floats from roof to roof holding an orange umbrella: every tap opens the umbrella and lifts the cat a little higher, and gravity does the rest.\n\nThe path is blocked by brick chimneys rising from below and glowing shop signs hanging from above. Slip through the gaps to score a point each time, and grab the floating fish for two bonus points. The further you go, the faster the city scrolls and the narrower the gaps get.\n\nRounds are short and the controls are as simple as they get, which makes it easy to say one more try. Your best score is saved on your device.",
-  "howToPlay": "Tap, click or press Space to make the cat rise; release and it falls. Pass between the chimneys and the hanging signs to score one point for each gap, and touch the fish for two extra points. Hitting an obstacle, the roofs or the top of the screen ends the run.",
+  "about": "Umbrella Cat is a one-tap flying game set on a rainy night above the city. A brave black cat floats from roof to roof holding an orange umbrella: every tap opens the umbrella and lifts the cat a little higher, and gravity does the rest.\n\nThe path is blocked by brick chimneys rising from below and glowing shop signs hanging from above. Slip through the gaps to score a point each time, and grab the floating fish for two bonus points. The further you go, the faster the city scrolls and the narrower the gaps get. Dashed lines mark the edges of the next gap.\n\nPick Gentle for a slower flight with wider gaps, Classic for the original game, or Turbo for a faster, tighter flight that scores one and a half times as much. If you pause or close the tab mid-flight, Continue picks up exactly where you left off. Your best score in each mode is saved on your device.",
+  "howToPlay": "Tap, click or press Space to make the cat rise; gravity pulls her back down. Pass between the chimneys and the hanging signs to score one point for each gap, and touch the fish for two extra points. Hitting an obstacle, the roofs or the top of the screen ends the flight.",
   "controls": [
     {
       "input": "Tap / Click",
@@ -16,13 +16,18 @@
     {
       "input": "Esc / P",
       "action": "Pause"
+    },
+    {
+      "input": "M",
+      "action": "Sound on/off"
     }
   ],
   "tips": [
     "Tap in a steady rhythm instead of many quick taps in a row.",
     "Stay near the middle of the screen so you can reach both high and low gaps.",
     "Only go for a fish if it is on your way to the next gap.",
-    "Watch the next gap as soon as you clear the current one, especially when the game speeds up."
+    "Watch the dashed lines on the next gap as soon as you clear the current one, especially when the game speeds up.",
+    "On Turbo every point counts one and a half times, so a short flight can still beat a long Classic one."
   ],
   "faq": [
     {
@@ -36,6 +41,14 @@
     {
       "question": "Does the game get harder?",
       "answer": "Yes. With every point the city scrolls a little faster and the gaps between obstacles slowly get narrower."
+    },
+    {
+      "question": "What is the difference between Gentle, Classic and Turbo?",
+      "answer": "Gentle is slower with wider gaps. Classic is the original flight. Turbo starts faster with tighter gaps, but every point counts one and a half times. Each mode keeps its own best score."
+    },
+    {
+      "question": "Can I continue a flight later?",
+      "answer": "Yes. The flight saves itself as you play, so if you pause or close the tab, Continue on the start screen resumes exactly where you left off."
     }
   ],
   "category": "Arcade",
