@@ -8,6 +8,9 @@
 //  gap = 1 point, fish = 2); Gentle is slower with wider gaps,
 //  Turbo is faster and tighter but scores x1.5.
 //  All graphics and sounds are generated in code. No network.
+//  Zero-bar HUD: mode+best top-left, big score top-centre (gap +1,
+//  fish +2), red fullscreen + pause/sound top-right, also in menu.
+//  Tap anywhere lifts: no touch buttons, desktop included.
 // ================================================================
 (function () {
   'use strict';
@@ -90,8 +93,9 @@
   // ── DOM ───────────────────────────────────────────────────────
   function $(id) { return document.getElementById(id); }
   var canvas = $('game'), ctx = canvas.getContext('2d');
-  var hud = $('hud'), chipMain = $('chip-main'), chipBest = $('chip-best'), chipMode = $('chip-mode');
-  var msgEl = $('msg'), keysHint = $('keys-hint'), corner = $('corner');
+  var hudMode = $('hud-mode'), hudModeName = $('hud-mode-name'), hudModeSub = $('hud-mode-sub');
+  var scoreEl = $('scoreboard'), sbScore = $('sb-score');
+  var msgEl = $('msg'), btnPause = $('btn-pause');
   var startEl = $('start'), overlay = $('overlay');
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -299,6 +303,25 @@
     var g = ctx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, pal.sky0); g.addColorStop(1, pal.sky1);
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    if (isDark()) { // stelle fisse, deterministiche
+      ctx.fillStyle = 'rgba(255,248,226,.75)';
+      for (var si = 0; si < 70; si++) {
+        var sx = ((si * 173.3) % 997) / 997 * W, sy = ((si * 91.7) % 613) / 613 * H * 0.62;
+        ctx.globalAlpha = 0.35 + ((si * 37) % 10) / 16;
+        ctx.fillRect(sx, sy, si % 5 === 0 ? 2.4 : 1.4, si % 5 === 0 ? 2.4 : 1.4);
+      }
+      ctx.globalAlpha = 1;
+    }
+    // nuvole basse che scorrono piano, dietro la luna
+    ctx.fillStyle = isDark() ? 'rgba(38,45,97,.34)' : 'rgba(255,255,255,.2)';
+    for (var ci = 0; ci < 5; ci++) {
+      var cx = (((ci * 431 - dist * 0.06) % (W + 420)) + W + 420) % (W + 420) - 210;
+      var cy = H * (0.08 + ci * 0.08), cw2 = (74 + ci * 20) * Math.max(0.55, s);
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, cw2, cw2 * 0.2, 0, 0, 7);
+      ctx.ellipse(cx + cw2 * 0.45, cy + cw2 * 0.06, cw2 * 0.62, cw2 * 0.16, 0, 0, 7);
+      ctx.fill();
+    }
     var mx = W * 0.8, my = H * 0.17;
     ctx.save(); ctx.shadowColor = 'rgba(255,240,200,.6)'; ctx.shadowBlur = 40 * s;
     circle(mx, my, 34 * s, pal.moon); ctx.restore();
@@ -320,6 +343,13 @@
           }
         }
         ctx.fillStyle = color;
+        // comignoli e antenne sui tetti, a seconda dell'edificio
+        var topY = (base - b.h) * s;
+        if (b.win > 0.62) ctx.fillRect(x + b.w * s * 0.68, topY - 16 * s, 10 * s, 16 * s);
+        else if (b.win < 0.3) {
+          ctx.fillRect(x + b.w * s * 0.5, topY - 30 * s, 2.4 * s, 30 * s);
+          ctx.fillRect(x + b.w * s * 0.5 - 7 * s, topY - 24 * s, 16 * s, 2 * s);
+        }
       }
     }
   }
@@ -328,7 +358,14 @@
     var by = p.bot * s, bh = (WH - 58) * s - by;
     ctx.fillStyle = '#7a3b2e'; ctx.fillRect(x, by, w, bh);
     ctx.fillStyle = 'rgba(0,0,0,.18)';
-    for (var yy = by + 14 * s; yy < by + bh; yy += 14 * s) ctx.fillRect(x, yy, w, 2 * s);
+    var rowI = 0;
+    for (var yy = by + 14 * s; yy < by + bh; yy += 14 * s, rowI++) {
+      ctx.fillRect(x, yy, w, 2 * s);
+      for (var jx = x + (rowI % 2 ? 12 : 26) * s; jx < x + w - 4 * s; jx += 28 * s)
+        ctx.fillRect(jx, yy - 12 * s, 2 * s, 12 * s);
+    }
+    ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.fillRect(x + w - 10 * s, by, 10 * s, bh);
+    ctx.fillStyle = 'rgba(255,220,180,.14)'; ctx.fillRect(x, by, 7 * s, bh);
     ctx.fillStyle = '#8f4a3a'; ctx.fillRect(x - 6 * s, by, w + 12 * s, 16 * s);
     ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(x - 6 * s, by, w + 12 * s, 4 * s);
     var th = p.top * s;
@@ -350,7 +387,11 @@
     ctx.fillStyle = '#7ee8ff';
     ctx.beginPath(); ctx.ellipse(0, 0, 14, 8, 0, 0, 7); ctx.fill();
     ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(-22, -8); ctx.lineTo(-22, 8); ctx.closePath(); ctx.fill();
-    ctx.shadowBlur = 0; circle(7, -2, 2, '#14203a');
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = 'rgba(20,80,110,.55)'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(1, -6); ctx.quadraticCurveTo(4, 0, 1, 6);
+    ctx.moveTo(-6, -5); ctx.quadraticCurveTo(-3, 0, -6, 5); ctx.stroke();
+    circle(7, -2, 2, '#14203a');
     ctx.restore();
   }
   function drawCat(x, y, rot, open, scale) {
@@ -365,6 +406,15 @@
     ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,.25)';
     ctx.beginPath(); ctx.moveTo(4 - ow * 0.6, -36); ctx.quadraticCurveTo(4, -58, 4 + ow * 0.1, -50); ctx.lineTo(4 - ow * 0.4, -34); ctx.fill();
+    ctx.strokeStyle = 'rgba(160,80,10,.5)'; ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    for (var pi = -1; pi <= 1; pi++) { ctx.moveTo(4, -58 - open * 6); ctx.quadraticCurveTo(4 + pi * ow * 0.55, -46, 4 + pi * ow * 0.82, -28); }
+    ctx.stroke();
+    // sciarpa rosa che svolazza dietro il corpo
+    ctx.strokeStyle = '#ff6b8b'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(0, 8);
+    ctx.quadraticCurveTo(-14, 14 + (reduced ? 0 : Math.sin(time * 9) * 3), -24, 10 + (reduced ? 0 : Math.cos(time * 7) * 4));
+    ctx.stroke();
     ctx.strokeStyle = '#3d3d52'; ctx.lineWidth = 6; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(-14, 10);
     ctx.quadraticCurveTo(-30, 4 + (reduced ? 0 : Math.sin(time * 8) * 6), -26, -10); ctx.stroke();
@@ -412,6 +462,16 @@
       ctx.moveTo(x, (WH - 58) * s); ctx.lineTo(x + 40 * s, (WH - 70) * s); ctx.lineTo(x + 80 * s, (WH - 58) * s);
       ctx.fill();
     }
+    // tegole e pozzanghere che riflettono le luci sui tetti
+    ctx.strokeStyle = isDark() ? 'rgba(120,140,220,.18)' : 'rgba(255,255,255,.22)';
+    ctx.lineWidth = Math.max(1, 1.6 * s);
+    ctx.beginPath();
+    for (var tx = -roofOff; tx < W; tx += 40 * s) { ctx.moveTo(tx, (WH - 40) * s); ctx.lineTo(tx + 20 * s, (WH - 52) * s); }
+    ctx.stroke();
+    ctx.fillStyle = isDark() ? 'rgba(255,214,120,.13)' : 'rgba(255,255,255,.28)';
+    for (var px2 = -roofOff; px2 < W; px2 += 160 * s) {
+      ctx.beginPath(); ctx.ellipse(px2 + 52 * s, (WH - 22) * s, 30 * s, 5 * s, 0, 0, 7); ctx.fill();
+    }
     ctx.strokeStyle = pal.rain; ctx.lineWidth = 1.5;
     ctx.beginPath();
     for (i = 0; i < rain.length; i++) {
@@ -440,10 +500,6 @@
       ctx.fillText(floats[i].text, floats[i].x * s, floats[i].y * s);
     }
     ctx.globalAlpha = 1;
-    ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 8;
-    ctx.font = '900 ' + Math.max(34, 54 * s) + 'px system-ui, sans-serif';
-    ctx.fillStyle = pal.score;
-    ctx.fillText(String(points()), W / 2, Math.max(54, 70 * s));
     ctx.restore();
     if (!started && !dead && state === 'play') {
       ctx.save();
@@ -457,14 +513,15 @@
 
   // ── flow ──────────────────────────────────────────────────────
   function updateHud() {
-    chipMain.textContent = '☂ ' + points();
-    chipBest.textContent = '★ Best ' + Math.max(best(), points());
-    chipMode.textContent = M().name;
+    sbScore.textContent = points();
+    hudModeName.textContent = M().name + (mode === 2 ? ' ×1.5' : '');
+    hudModeSub.textContent = 'Best ' + Math.max(best(), points()) +
+      ' · ' + gaps + (gaps === 1 ? ' gap' : ' gaps') + ' · ' + fishGot + ' fish';
   }
   function showPlayUI(on) {
-    hud.classList.toggle('hidden', !on);
-    corner.classList.toggle('hidden', !on);
-    keysHint.classList.toggle('hidden', !on);
+    hudMode.classList.toggle('hidden', !on);
+    scoreEl.classList.toggle('hidden', !on);
+    btnPause.classList.toggle('hidden', !on);
   }
   function enterPlay() {
     state = 'play';
@@ -513,6 +570,7 @@
     $('ov-primary').focus();
   }
   function resume() {
+    btnPause.classList.remove('hidden');
     if (state !== 'pause') return;
     state = 'play';
     overlay.classList.add('hidden');
@@ -597,6 +655,7 @@
   window.addEventListener('keydown', function (e) {
     if (e.code === 'Space' || e.code === 'ArrowUp') e.preventDefault();
     if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) {
+      if (e.code === 'Escape' && fsElement()) return; // Esc esce dal fullscreen, niente pausa
       if (state === 'play') pause();
       else if (state === 'pause') resume();
       return;
@@ -639,13 +698,16 @@
       });
     })(mi);
   }
-  $('btn-play').addEventListener('click', function () { audio(); sfx.click(); startGame(mode); });
+  $('btn-play').addEventListener('click', function () { audio(); sfx.click(); this.blur(); startGame(mode); });
   $('btn-continue').addEventListener('click', function () {
     audio(); sfx.click();
     if (loadSave()) { enterPlay(); announce('Flight resumed at score ' + points() + '. Tap to lift.'); }
     else { storeDel('save'); refreshContinue(); }
   });
-  $('btn-pause').addEventListener('click', function () { if (state === 'play') pause(); });
+  btnPause.addEventListener('click', function () {
+    btnPause.blur();
+    if (state === 'play') pause(); else if (state === 'pause') resume();
+  });
   var soundBtn = $('btn-sound');
   function refreshSound() {
     soundBtn.setAttribute('aria-pressed', muted ? 'false' : 'true');
@@ -657,7 +719,7 @@
     refreshSound();
     if (!muted) sfx.click();
   }
-  soundBtn.addEventListener('click', toggleSound);
+  soundBtn.addEventListener('click', function () { soundBtn.blur(); toggleSound(); });
   $('ov-primary').addEventListener('click', function () {
     audio(); sfx.click();
     if (state === 'pause') resume();
@@ -668,6 +730,34 @@
     if (state === 'pause') startGame(mode);
   });
   $('ov-secondary').addEventListener('click', function () { sfx.click(); toMenu(); });
+
+
+  // ── fullscreen: pulsante rosso dentro il gioco, anche in menu ──
+  // Safari iPhone non ha il fullscreen degli elementi: pulsante nascosto.
+  // Se la richiesta viene rifiutata (iframe senza allowfullscreen) si nasconde.
+  var btnFs = $('btn-fullscreen');
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    var el = document.documentElement;
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+              (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
+  function syncFs() { btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen'); }
+  if (!fsSupported()) btnFs.classList.add('hidden');
+  document.addEventListener('fullscreenchange', syncFs);
+  document.addEventListener('webkitfullscreenchange', syncFs);
+  btnFs.addEventListener('click', function () {
+    audio(); sfx.click(); btnFs.blur();
+    try {
+      var pr;
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else {
+        var el = document.documentElement;
+        pr = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+      }
+      if (pr && pr.catch) pr.catch(function () { btnFs.classList.add('hidden'); });
+    } catch (err) { btnFs.classList.add('hidden'); }
+  });
 
   // ── deterministic scenes for screenshots / tests ─────────────
   function arrange(n) {
