@@ -1,9 +1,10 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Umbrella Cat",
-  "description": "Tap anywhere to lift a cat with an orange umbrella through rainy rooftops, dodge chimneys and neon signs and catch fish. Free one-tap game in your browser.",
-  "about": "Umbrella Cat is a one-tap flying game set on a rainy night above the city. A brave black cat with a pink scarf floats from roof to roof holding an orange umbrella: every tap opens the umbrella and lifts the cat a little higher, and gravity does the rest. There are no buttons to hunt for — the whole screen is the lift, on touch and desktop alike.\n\nThe path is blocked by brick chimneys rising from below and glowing shop signs hanging from above. Slip through the gaps to score a point each time, and grab the floating fish for two bonus points: the rule is written into the big scoreboard at the top centre, with the mode and your best at the top left. The further you go, the faster the city scrolls and the narrower the gaps get. Dashed lines mark the edges of the next gap.\n\nPick Gentle for a slower flight with wider gaps, Classic for the original game, or Turbo for a faster, tighter flight that scores one and a half times as much. If you pause or close the tab mid-flight, Continue picks up exactly where you left off. Your best score in each mode is saved on your device. The red button at the top right switches fullscreen on and off from inside the game, in the menu too, so you can always get back out. Rainy dawn in the light theme, rainy night in the dark theme.",
-  "howToPlay": "Tap or click anywhere, or press Space, to make the cat rise; gravity pulls her back down. Pass between the chimneys and the hanging signs to score one point for each gap, and touch the fish for two extra points — both rules sit in the scoreboard at the top centre. Hitting an obstacle, the roofs or the top of the screen ends the flight.",
+  "seoTitle": "Umbrella Cat: Free One-Tap Flying Game Online",
+  "description": "Umbrella Cat is a free one-tap flying game in your browser: lift a cat with an orange umbrella over rainy rooftops, dodge chimneys and catch fish.",
+  "about": "Umbrella Cat is a one-tap flying game set on a rainy night above the city. A brave black cat with a pink scarf floats from roof to roof holding an orange umbrella: every tap opens the umbrella and lifts the cat a little higher, and gravity does the rest. There are no buttons to hunt for — the whole screen is the lift, on touch and desktop alike.\n\nThe path is blocked by brick chimneys rising from below and glowing shop signs hanging from above. Slip through the gaps to score a point each time, and grab the floating fish for two bonus points: the rule is written into the big scoreboard at the top centre, with the mode and your best at the top left. The further you go, the faster the city scrolls and the narrower the gaps get. Dashed lines mark the edges of the next gap.\n\nPick Gentle for a slower flight with wider gaps, Classic for the original game, or Turbo for a faster, tighter flight that scores one and a half times as much. If you pause or close the tab mid-flight, Continue picks up exactly where you left off. Your best score in each mode is saved on your device.",
+  "howToPlay": "Umbrella Cat is a one-tap flying game where you guide a cat through gaps above the city. Tap or click anywhere, or press Space, Up or W, to open the umbrella and rise; gravity pulls the cat back down. Fly between brick chimneys and hanging shop signs. Dashed lines mark the edges of the next gap.\n\nEach gap passed scores one point, and collecting a fish adds two. Hitting an obstacle, rooftop or the top of the screen ends the flight. The city speeds up and gaps narrow as you progress. Gentle is slower with wider gaps, Classic is the original, and Turbo is faster, tighter and scores 1.5 times. Each mode keeps a best score, and interrupted flights can be continued.",
   "controls": [
     {
       "input": "Tap / Click anywhere",
@@ -31,10 +32,13 @@
     "Stay near the middle of the screen so you can reach both high and low gaps.",
     "Only go for a fish if it is on your way to the next gap.",
     "Watch the dashed lines on the next gap as soon as you clear the current one, especially when the game speeds up.",
-    "On Turbo every point counts one and a half times, so a short flight can still beat a long Classic one.",
-    "On a phone, tap the red button top right for fullscreen; tap it again to come back out."
+    "On Turbo every point counts one and a half times, so a short flight can still beat a long Classic one."
   ],
   "faq": [
+    {
+      "question": "How do you play Umbrella Cat?",
+      "answer": "Tap in a steady rhythm to keep the cat floating through each opening. Avoid chimneys, signs, roofs and the top edge, and grab fish when they are safely on your path."
+    },
     {
       "question": "Is Umbrella Cat free to play?",
       "answer": "Yes. Umbrella Cat is free and runs in your browser, with no download or sign-up."
